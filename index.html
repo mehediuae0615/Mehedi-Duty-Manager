@@ -16,12 +16,60 @@ main{padding:28px;min-width:0}.top{display:flex;align-items:center;justify-conte
 .settingsgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.list{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.chip{background:#f0f4ef;border:1px solid #e0e8df;border-radius:20px;padding:6px 10px;font-size:12px;display:flex;gap:7px;align-items:center}.chip button{border:0;background:none;color:#9b4a3c;cursor:pointer;font-weight:bold}.addline{display:flex;gap:8px}.addline input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:10px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#24372a;color:white;padding:12px 18px;border-radius:12px;display:none;z-index:9;box-shadow:0 8px 30px #0002}
 .mobilebar{display:none}
-@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{display:none}main{padding:17px 12px 85px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}.settingsgrid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.topright{width:100%;flex-wrap:wrap}}
+.summary-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 8px;padding:12px 15px;background:#fff;border:1px solid var(--line);border-radius:13px}.summary-toolbar b{display:block;font-size:13px;color:var(--ink)}.summary-toolbar small{display:block;font-size:11px;color:var(--muted);margin-top:3px}.summary-select{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.6px}.summary-select select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#f8faf7;color:var(--ink);font:inherit;font-size:12px;font-weight:700;min-width:105px}@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{display:none}main{padding:17px 12px 85px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}.settingsgrid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.topright{width:100%;flex-wrap:wrap}}
 .mobilebar{position:fixed;bottom:0;left:0;right:0;background:#202c24;padding:10px;display:none;justify-content:space-around;z-index:5}.mobilebar button{border:0;background:transparent;color:#e5ede6;font-size:12px;padding:8px}
 @media(max-width:900px){.mobilebar{display:flex}}
 #printSheet{display:none}
 @media print{ @page{size:A4 landscape;margin:5mm}body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.layout, .toast{display:none!important}#printSheet{display:block!important;width:100%;font-family:Arial,sans-serif;color:#111}.pdf-duty-title{text-align:center;font-size:12px;font-weight:800;letter-spacing:1.2px;margin:0 0 5px}.print-logo{font-family:Georgia,serif;font-style:italic;font-size:34px;font-weight:bold;text-align:center;letter-spacing:-2px;margin:0;line-height:1}.print-sheet h2{text-align:center;font-size:17px;margin:2px 0 3px}.print-sheet h3{text-align:center;font-size:14px;font-style:italic;text-decoration:underline;margin:2px 0 8px}.provider{font-size:10px;font-weight:bold;display:flex;justify-content:space-between;margin:0 0 3px}.official{width:100%;border-collapse:collapse;table-layout:fixed;min-width:0}.official th,.official td{border:1px solid #222;padding:3px 2px;font-size:8px;line-height:1.1;overflow-wrap:anywhere}.official th{background:#e8e8e8!important;text-align:center;font-weight:bold}.official td{height:15px}.print-sheet{break-inside:avoid;page-break-inside:avoid}.official tr{break-inside:avoid;page-break-inside:avoid}.official th:nth-child(1){width:3%}.official th:nth-child(2){width:18%}.official th:nth-child(3){width:9%}.official th:nth-child(4){width:8%}.official th:nth-child(5){width:9%}.official th:nth-child(6){width:10%}.official th:nth-child(7){width:10%}.official th:nth-child(8){width:8%}.official th:nth-child(9){width:9%}.official th:nth-child(10){width:10%}.print-summary{margin-top:5px;border:1px solid #222;padding:4px 7px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:9px;font-weight:bold}.print-summary span{font-weight:normal}.print-foot{font-size:7px;text-align:right;margin-top:3px;color:#555}}
 .printtxt{display:none}
+
+/* Phone fit: keep the page viewport-sized; only the duty grid may scroll sideways. */
+html{width:100%;max-width:100%;overflow-x:hidden}
+body{width:100%;max-width:100%;overflow-x:hidden}
+.layout,main,.panel,.stats,.summary-toolbar,.fields,.top,.settingsgrid{min-width:0;max-width:100%}
+.tablebox{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+@media(max-width:600px){
+  main{padding:10px 8px 78px}
+  .top{gap:9px;margin-bottom:12px}
+  .top h1{font-size:21px;line-height:1.2}
+  .top p{font-size:12px;line-height:1.35}
+  .topright{gap:6px}
+  .topright .btn{padding:8px 10px;font-size:12px}
+  .panel{padding:11px;border-radius:12px;margin-bottom:11px}
+  .panelhead{gap:7px;margin-bottom:10px;flex-wrap:wrap}
+  .panelhead h2{font-size:15px}
+  .fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .field label{font-size:10px;margin-bottom:4px}
+  .field input,.field select{padding:8px 7px;font-size:13px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:11px}
+  .stat{padding:10px;border-radius:11px;min-width:0}
+  .stat .label{font-size:10px}
+  .stat strong{font-size:19px;margin-top:3px;overflow-wrap:anywhere}
+  .stat em{font-size:10px}
+  .summary-toolbar{padding:9px 10px;gap:8px;margin:8px 0}
+  .summary-toolbar b{font-size:12px}
+  .summary-toolbar small{font-size:10px;max-width:180px}
+  .summary-select{font-size:9px;gap:4px}
+  .summary-select select{min-width:88px;padding:7px 6px;font-size:11px}
+  .tablebox{border-radius:9px}
+  table{min-width:850px}
+  th,td{padding:6px;font-size:11px}
+  .entry{font-size:11px}
+  .actions{gap:6px}
+  .actions .btn{padding:8px 9px;font-size:11px}
+  .settingsgrid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .addline{min-width:0}
+  .addline input{font-size:13px}
+  .mobilebar{padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
+  .mobilebar button{font-size:11px;padding:7px 4px}
+}
+@media(max-width:380px){
+  main{padding-left:6px;padding-right:6px}
+  .fields{gap:6px}
+  .stat strong{font-size:17px}
+  .summary-toolbar small{max-width:145px}
+}
+
 </style>
 </head>
 <body>
@@ -52,6 +100,7 @@ main{padding:28px;min-width:0}.top{display:flex;align-items:center;justify-conte
   <div class="field"><label>HOURLY RATE (AED)</label><input id="rate" type="number" min="0" step=".25" value="8"></div>
  </div>
 </div>
+<div class="summary-toolbar"><div><b>Summary view</b><small>Running = selected month · Total = all saved months</small></div><label class="summary-select"><span>VIEW</span><select id="summaryMode"><option value="running">Running</option><option value="total">Total</option></select></label></div>
 <div class="stats">
  <div class="stat"><div class="label">Duty days</div><strong id="statDays">0</strong><em>Days with a shift</em></div>
  <div class="stat"><div class="label">Total hours</div><strong id="statHours">0.00</strong><em>Recorded shift time</em></div>
@@ -111,13 +160,16 @@ $('cloudRegister').onclick=async()=>{try{cloudStatus('Registering…');let r=awa
 $('cloudLogout').onclick=()=>{cloudSession='';cloudProfile=null;localStorage.removeItem(CLOUD_TOKEN_KEY);localStorage.removeItem(CLOUD_PROFILE_KEY);$('cloudLogout').style.display='none';cloudStatus('Logged out — local entries remain on this phone')};
 if(cloudSession&&cloudProfile){$('cloudName').value=cloudProfile.employee_name;$('cloudLogout').style.display='inline-block';cloudStatus('Saved session • '+cloudProfile.employee_name);}
 function monthKey(){return `mehedi-duty-v2-${$('year').value}-${$('month').value}`}
+function rateKeyFor(recordKey){return 'mehedi-duty-rate-v1-'+recordKey.replace('mehedi-duty-v2-','')}
 function settings(){return JSON.parse(localStorage.getItem('mehedi-duty-settings-v2')||'{}')}
 function saveSettings(){localStorage.setItem('mehedi-duty-settings-v2',JSON.stringify({restaurants,sections,employee:$('employee').value,rate:$('rate').value}))}
 function readRows(){let o={};document.querySelectorAll('#body tr').forEach((tr,i)=>o[i+1]={name:tr.querySelector('.nm').value,in:tr.querySelector('.tin').value,out:tr.querySelector('.tout').value,restaurant:tr.querySelector('.rest').value,section:tr.querySelector('.sect').value,other:tr.querySelector('.other').value,signature:tr.querySelector('.sig').value});return o}
-function saveData(){localStorage.setItem(monthKey(),JSON.stringify(readRows()));saveSettings();try{localStorage.setItem("mehedi-duty-last-snapshot-v1",JSON.stringify({savedAt:new Date().toISOString(),monthKey:monthKey(),rows:readRows()}))}catch(e){console.warn("Local snapshot could not be stored",e)}queueCloudSave()}
+let activeMonthKey='';
+function saveData(){const targetKey=activeMonthKey||monthKey(),rows=readRows();localStorage.setItem(targetKey,JSON.stringify(rows));localStorage.setItem(rateKeyFor(targetKey),String(Number($('rate').value)||8));saveSettings();try{localStorage.setItem("mehedi-duty-last-snapshot-v1",JSON.stringify({savedAt:new Date().toISOString(),monthKey:targetKey,rows}))}catch(e){console.warn("Local snapshot could not be stored",e)}queueCloudSave()}
 function daysInMonth(){return new Date(+$('year').value,+$('month').value+1,0).getDate()}
 function selectOpts(arr,selected){return `<option value="">Choose…</option>${arr.map(v=>`<option value="${esc(v)}" ${v===selected?'selected':''}>${esc(v)}</option>`).join('')}<option value="__add">＋ Add new option</option>`}
 function load(){
+ if(!activeMonthKey)activeMonthKey=monthKey();
  let s=settings();restaurants=[...new Set([...baseR,...(s.restaurants||[])])];sections=[...new Set([...baseS,...(s.sections||[])])];$('employee').value=s.employee||'Mehedi hasan santo';$('rate').value=s.rate??8;
  let saved=JSON.parse(localStorage.getItem(monthKey())||'{}');$('body').innerHTML='';
  for(let d=1;d<=daysInMonth();d++){let x=saved[d]||{},tr=document.createElement('tr');tr.innerHTML=`<td class="day">${String(d).padStart(2,'0')}</td><td class="entry"><input class="nm" value="${esc(x.name??$('employee').value)}"><span class="printtxt"></span></td><td class="entry"><input class="tin" type="time" value="${esc(x.in||'')}"><span class="printtxt"></span></td><td class="entry"><input class="tout" type="time" value="${esc(x.out||'')}"><span class="printtxt"></span></td><td class="hrs amount">0.00</td><td class="entry"><select class="rest">${selectOpts(restaurants,x.restaurant||'')}</select><span class="printtxt"></span></td><td class="entry"><select class="sect">${selectOpts(sections,x.section||'')}</select><span class="printtxt"></span></td><td class="wage amount">0.00</td><td class="entry"><input class="other" type="number" step=".01" placeholder="0.00" value="${esc(x.other||'')}"><span class="printtxt"></span></td><td class="entry"><input class="sig" value="${esc(x.signature??'Mehedi')}"><span class="printtxt"></span></td>`;
@@ -130,14 +182,19 @@ function load(){
  }renderLists();recalc();
 }
 function addInline(sel){let type=sel.classList.contains('rest')?'restaurant':'section',v=prompt('Enter new '+type+' name:');if(!v||!v.trim()){sel.value='';return}v=v.trim();let arr=type==='restaurant'?restaurants:sections;if(!arr.includes(v))arr.push(v);sel.innerHTML=selectOpts(arr,v);saveSettings();renderLists();recalc();saveData()}
-function recalc(){let n=0,hours=0,wages=0,other=0,rate=Number($('rate').value)||0;document.querySelectorAll('#body tr').forEach(tr=>{let a=tr.querySelector('.tin').value,b=tr.querySelector('.tout').value,h=0;if(a&&b){let [ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number),diff=bh*60+bm-(ah*60+am);if(diff<0)diff+=1440;h=diff/60;n++}let w=h*rate,o=Number(tr.querySelector('.other').value)||0;hours+=h;wages+=w;other+=o;tr.querySelector('.hrs').textContent=h.toFixed(2);tr.querySelector('.wage').textContent=w.toFixed(2)});$('statDays').textContent=n;$('statHours').textContent=hours.toFixed(2);$('statWage').textContent='AED '+wages.toFixed(2);$('statOther').textContent='AED '+other.toFixed(2);syncPrint()}
+function rowSummary(rows,rate){let days=0,hours=0,wages=0,other=0;Object.values(rows||{}).forEach(x=>{let h=0;if(x.in&&x.out){let [ah,am]=x.in.split(':').map(Number),[bh,bm]=x.out.split(':').map(Number),d=bh*60+bm-(ah*60+am);h=(d<0?d+1440:d)/60;if(h>0)days++}hours+=h;wages+=h*rate;other+=Number(x.other)||0});return{days,hours,wages,other}}
+function allMonthsSummary(){let total={days:0,hours:0,wages:0,other:0},keys=[];for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&/^mehedi-duty-v2-\\d{4}-\\d{1,2}$/.test(k))keys.push(k)}keys.forEach(k=>{try{let rows=JSON.parse(localStorage.getItem(k)||'{}'),rate=Number(localStorage.getItem(rateKeyFor(k)));if(!Number.isFinite(rate)||rate<0)rate=Number($('rate').value)||8;let s=rowSummary(rows,rate);Object.keys(total).forEach(p=>total[p]+=s[p])}catch(e){console.warn('Skipped unreadable monthly record',k,e)}});return total}
+function showSummary(s){$('statDays').textContent=s.days;$('statHours').textContent=s.hours.toFixed(2);$('statWage').textContent='AED '+s.wages.toFixed(2);$('statOther').textContent='AED '+s.other.toFixed(2)}
+function recalc(){let rate=Number($('rate').value)||0,current={days:0,hours:0,wages:0,other:0};document.querySelectorAll('#body tr').forEach(tr=>{let a=tr.querySelector('.tin').value,b=tr.querySelector('.tout').value,h=0;if(a&&b){let [ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number),diff=bh*60+bm-(ah*60+am);h=(diff<0?diff+1440:diff)/60;if(h>0)current.days++}let w=h*rate,o=Number(tr.querySelector('.other').value)||0;current.hours+=h;current.wages+=w;current.other+=o;tr.querySelector('.hrs').textContent=h.toFixed(2);tr.querySelector('.wage').textContent=w.toFixed(2)});showSummary(($('summaryMode')?.value||'running')==='total'?allMonthsSummary():current);syncPrint()}
 function syncPrint(){document.querySelectorAll('#body tr').forEach(tr=>tr.querySelectorAll('input,select').forEach(el=>{let sp=el.nextElementSibling;if(sp&&sp.classList.contains('printtxt'))sp.textContent=el.tagName==='SELECT'?el.value:el.value}))}
 function renderLists(){for(let [id,arr,type] of [['restaurantList',restaurants,'restaurant'],['sectionList',sections,'section']])$(id).innerHTML=arr.map(v=>`<span class="chip">${esc(v)} <button title="Remove" onclick="removeOption('${type}',${JSON.stringify(v).replace(/"/g,'&quot;')})">×</button></span>`).join('')}
 function removeOption(type,v){let arr=type==='restaurant'?restaurants:sections;arr=arr.filter(x=>x!==v);if(type==='restaurant')restaurants=arr;else sections=arr;saveSettings();load()}
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('toast').style.display='none',2300)}
 function go(where){$('dashboard').style.display=where==='settings'?'none':'block';$('settings').style.display=where==='settings'?'block':'none';$('pageTitle').textContent=where==='settings'?'Preferences':'Duty Dashboard';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase().includes(where==='settings'?'preferences':where==='records'?'monthly':'dashboard')));if(where==='records')document.getElementById('records').scrollIntoView({behavior:'smooth'})}
 $('month').innerHTML=monthNames.map((x,i)=>`<option value="${i}">${x}</option>`).join('');let today=new Date();$('month').value=today.getMonth();$('year').value=today.getFullYear();
-$('month').onchange=()=>{saveData();load();if(cloudSession)cloudSyncCurrent(true).catch(e=>cloudStatus(e.message))};$('year').onchange=()=>{saveData();load();if(cloudSession)cloudSyncCurrent(true).catch(e=>cloudStatus(e.message))};$('rate').onchange=()=>{recalc();saveData()};$('employee').addEventListener('input',()=>{let name=$('employee').value;document.querySelectorAll('#body .nm').forEach(el=>el.value=name);try{saveData();showSaveState('Saved ✓')}catch(e){showSaveState('Save failed')}});$('employee').onchange=()=>{saveSettings();toast('Employee name saved')};
+activeMonthKey=monthKey();
+function changeSelectedMonth(){saveData();activeMonthKey=monthKey();load();if(cloudSession)cloudSyncCurrent(true).catch(e=>cloudStatus(e.message))}
+$('month').onchange=changeSelectedMonth;$('year').onchange=changeSelectedMonth;$('summaryMode').onchange=recalc;$('rate').onchange=()=>{recalc();saveData()};$('employee').addEventListener('input',()=>{let name=$('employee').value;document.querySelectorAll('#body .nm').forEach(el=>el.value=name);try{saveData();showSaveState('Saved ✓')}catch(e){showSaveState('Save failed')}});$('employee').onchange=()=>{saveSettings();toast('Employee name saved')};
 $('saveBtn').onclick=()=>{try{saveData();toast('Monthly record saved on this device')}catch(e){toast('Could not save. Export a backup.')}};
 function showSaveState(msg){$('saveBtn').textContent=msg}
 // Flush latest edits when the browser/app is backgrounded or the page is hidden.
@@ -147,8 +204,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(()=>{try{saveData()}catch(e){showSaveState('Save failed — export backup')}},5000);
 
 function downloadJSON(data,filename){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200)}
-function createBackup(){saveData();let records={};for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&k.startsWith('mehedi-duty-v2-'))records[k]=localStorage.getItem(k)}let payload={app:'Mehedi Duty Manager',formatVersion:1,createdAt:new Date().toISOString(),settings:localStorage.getItem('mehedi-duty-settings-v2')||'{}',records};downloadJSON(payload,`Mehedi-Duty-Backup-${new Date().toISOString().slice(0,10)}.json`);toast(`Backup exported (${Object.keys(records).length} monthly record sets)`)}
-function restoreBackup(file){let reader=new FileReader();reader.onload=()=>{try{let data=JSON.parse(reader.result);if(data.app!=='Mehedi Duty Manager'||data.formatVersion!==1||!data.records||typeof data.records!=='object')throw Error('This is not a valid Duty Manager backup.');if(!confirm('Restore this backup? This will replace saved duty records and settings in this browser. Export a current backup first if you want to keep them.'))return;let keys=[];for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&(k.startsWith('mehedi-duty-v2-')||k==='mehedi-duty-settings-v2'))keys.push(k)}keys.forEach(k=>localStorage.removeItem(k));Object.entries(data.records).forEach(([k,v])=>{if(/^mehedi-duty-v2-\d{4}-\d{1,2}$/.test(k)&&typeof v==='string')localStorage.setItem(k,v)});if(typeof data.settings==='string')localStorage.setItem('mehedi-duty-settings-v2',data.settings);load();toast('Backup restored successfully')}catch(err){alert('Could not restore backup: '+err.message)}};reader.onerror=()=>alert('Unable to read backup file.');reader.readAsText(file)}
+function createBackup(){saveData();let records={},rates={};for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&k.startsWith('mehedi-duty-v2-'))records[k]=localStorage.getItem(k);if(k&&k.startsWith('mehedi-duty-rate-v1-'))rates[k]=localStorage.getItem(k)}let payload={app:'Mehedi Duty Manager',formatVersion:1,createdAt:new Date().toISOString(),settings:localStorage.getItem('mehedi-duty-settings-v2')||'{}',records,rates};downloadJSON(payload,`Mehedi-Duty-Backup-${new Date().toISOString().slice(0,10)}.json`);toast(`Backup exported (${Object.keys(records).length} monthly record sets)`)}
+function restoreBackup(file){let reader=new FileReader();reader.onload=()=>{try{let data=JSON.parse(reader.result);if(data.app!=='Mehedi Duty Manager'||data.formatVersion!==1||!data.records||typeof data.records!=='object')throw Error('This is not a valid Duty Manager backup.');if(!confirm('Restore this backup? This will replace saved duty records and settings in this browser. Export a current backup first if you want to keep them.'))return;let keys=[];for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&(k.startsWith('mehedi-duty-v2-')||k.startsWith('mehedi-duty-rate-v1-')||k==='mehedi-duty-settings-v2'))keys.push(k)}keys.forEach(k=>localStorage.removeItem(k));Object.entries(data.records).forEach(([k,v])=>{if(/^mehedi-duty-v2-\d{4}-\d{1,2}$/.test(k)&&typeof v==='string')localStorage.setItem(k,v)});if(typeof data.settings==='string')localStorage.setItem('mehedi-duty-settings-v2',data.settings);if(data.rates&&typeof data.rates==='object')Object.entries(data.rates).forEach(([k,v])=>{if(/^mehedi-duty-rate-v1-\\d{4}-\\d{1,2}$/.test(k))localStorage.setItem(k,String(v))});activeMonthKey=monthKey();load();toast('Backup restored successfully')}catch(err){alert('Could not restore backup: '+err.message)}};reader.onerror=()=>alert('Unable to read backup file.');reader.readAsText(file)}
 $('backupBtn').onclick=createBackup;$('restoreBtn').onclick=()=>$('backupFile').click();$('backupFile').onchange=e=>{if(e.target.files&&e.target.files[0])restoreBackup(e.target.files[0]);e.target.value=''};
 
 function time12(value){if(!value)return '';let [h,m]=value.split(':').map(Number),ampm=h>=12?'PM':'AM';h=h%12||12;return `${h}:${String(m).padStart(2,'0')} ${ampm}`}
