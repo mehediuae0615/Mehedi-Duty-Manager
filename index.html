@@ -168,11 +168,14 @@ let activeMonthKey='';
 function saveData(){const targetKey=activeMonthKey||monthKey(),rows=readRows();localStorage.setItem(targetKey,JSON.stringify(rows));localStorage.setItem(rateKeyFor(targetKey),String(Number($('rate').value)||8));saveSettings();try{localStorage.setItem("mehedi-duty-last-snapshot-v1",JSON.stringify({savedAt:new Date().toISOString(),monthKey:targetKey,rows}))}catch(e){console.warn("Local snapshot could not be stored",e)}queueCloudSave()}
 function daysInMonth(){return new Date(+$('year').value,+$('month').value+1,0).getDate()}
 function selectOpts(arr,selected){return `<option value="">Choose…</option>${arr.map(v=>`<option value="${esc(v)}" ${v===selected?'selected':''}>${esc(v)}</option>`).join('')}<option value="__add">＋ Add new option</option>`}
-function load(){
- if(!activeMonthKey)activeMonthKey=monthKey();
+function load(exactMonthKey){
+ const keyToLoad=exactMonthKey||monthKey();
+ if(!activeMonthKey)activeMonthKey=keyToLoad;
  let s=settings();restaurants=[...new Set([...baseR,...(s.restaurants||[])])];sections=[...new Set([...baseS,...(s.sections||[])])];$('employee').value=s.employee||'Mehedi hasan santo';$('rate').value=s.rate??8;
- let saved=JSON.parse(localStorage.getItem(monthKey())||'{}');$('body').innerHTML='';
- for(let d=1;d<=daysInMonth();d++){let x=saved[d]||{},tr=document.createElement('tr');tr.innerHTML=`<td class="day">${String(d).padStart(2,'0')}</td><td class="entry"><input class="nm" value="${esc(x.name??$('employee').value)}"><span class="printtxt"></span></td><td class="entry"><input class="tin" type="time" value="${esc(x.in||'')}"><span class="printtxt"></span></td><td class="entry"><input class="tout" type="time" value="${esc(x.out||'')}"><span class="printtxt"></span></td><td class="hrs amount">0.00</td><td class="entry"><select class="rest">${selectOpts(restaurants,x.restaurant||'')}</select><span class="printtxt"></span></td><td class="entry"><select class="sect">${selectOpts(sections,x.section||'')}</select><span class="printtxt"></span></td><td class="wage amount">0.00</td><td class="entry"><input class="other" type="number" step=".01" placeholder="0.00" value="${esc(x.other||'')}"><span class="printtxt"></span></td><td class="entry"><input class="sig" value="${esc(x.signature??'Mehedi')}"><span class="printtxt"></span></td>`;
+ let saved=JSON.parse(localStorage.getItem(keyToLoad)||'{}');$('body').innerHTML='';
+ const keyParts=keyToLoad.match(/^mehedi-duty-v2-(\d{4})-(\d{1,2})$/);
+ const displayDays=keyParts?new Date(Number(keyParts[1]),Number(keyParts[2])+1,0).getDate():daysInMonth();
+ for(let d=1;d<=displayDays;d++){let x=saved[d]||{},tr=document.createElement('tr');tr.innerHTML=`<td class="day">${String(d).padStart(2,'0')}</td><td class="entry"><input class="nm" value="${esc(x.name??$('employee').value)}"><span class="printtxt"></span></td><td class="entry"><input class="tin" type="time" value="${esc(x.in||'')}"><span class="printtxt"></span></td><td class="entry"><input class="tout" type="time" value="${esc(x.out||'')}"><span class="printtxt"></span></td><td class="hrs amount">0.00</td><td class="entry"><select class="rest">${selectOpts(restaurants,x.restaurant||'')}</select><span class="printtxt"></span></td><td class="entry"><select class="sect">${selectOpts(sections,x.section||'')}</select><span class="printtxt"></span></td><td class="wage amount">0.00</td><td class="entry"><input class="other" type="number" step=".01" placeholder="0.00" value="${esc(x.other||'')}"><span class="printtxt"></span></td><td class="entry"><input class="sig" value="${esc(x.signature??'Mehedi')}"><span class="printtxt"></span></td>`;
  $('body').append(tr);
  tr.querySelectorAll('input,select').forEach(el=>{
   // Save immediately as the user edits, not only when the field loses focus.
@@ -228,14 +231,29 @@ function go(where){$('dashboard').style.display=where==='settings'?'none':'block
 $('month').innerHTML=monthNames.map((x,i)=>`<option value="${i}">${x}</option>`).join('');let today=new Date();$('month').value=today.getMonth();$('year').value=today.getFullYear();
 activeMonthKey=monthKey();
 function changeSelectedMonth(){
- // Save the visible grid to the month it was built for BEFORE changing its key.
- const previousKey=activeMonthKey||monthKey();localStorage.setItem(previousKey,JSON.stringify(readRows()));
+ // Persist the currently displayed month under its original key.
+ const previousKey=activeMonthKey||monthKey();
+ localStorage.setItem(previousKey,JSON.stringify(readRows()));
  localStorage.setItem(rateKeyFor(previousKey),String(Number($('rate').value)||8));
- activeMonthKey=monthKey();
- // Rebuild every day from the newly selected month's own saved record.
- load();let savedRate=localStorage.getItem(rateKeyFor(activeMonthKey));
+
+ // Freeze the destination key immediately after the selector changes.
+ const destinationKey=monthKey();
+ activeMonthKey=destinationKey;
+ // Load explicitly from the selected month key, never from a stale month variable.
+ load(destinationKey);
+ let savedRate=localStorage.getItem(rateKeyFor(destinationKey));
  if(savedRate!==null&&savedRate!==''&&Number.isFinite(Number(savedRate))) $('rate').value=savedRate;
- recalc();if(cloudSession)cloudPull(`${$('year').value}-${String(+$('month').value+1).padStart(2,'0')}`).then(()=>cloudSyncCurrent(false)).catch(e=>cloudStatus(e.message))
+ recalc();
+
+ // A late response for a different month must not redraw this month.
+ if(cloudSession){
+  const destinationMonth=`${$('year').value}-${String(+$('month').value+1).padStart(2,'0')}`;
+  cloudPull(destinationMonth).then(()=>{
+   if(activeMonthKey===destinationKey&&monthKey()===destinationKey){
+    load(destinationKey);recalc();
+   }
+  }).catch(e=>cloudStatus(e.message));
+ }
 }
 $('month').onchange=changeSelectedMonth;$('year').onchange=changeSelectedMonth;$('summaryMode').onchange=recalc;$('rate').onchange=()=>{recalc();saveData()};$('employee').addEventListener('input',()=>{let name=$('employee').value;document.querySelectorAll('#body .nm').forEach(el=>el.value=name);try{saveData();showSaveState('Saved ✓')}catch(e){showSaveState('Save failed')}});$('employee').onchange=()=>{saveSettings();toast('Employee name saved')};
 $('saveBtn').onclick=()=>{try{saveData();toast('Monthly record saved on this device')}catch(e){toast('Could not save. Export a backup.')}};
