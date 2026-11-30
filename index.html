@@ -184,18 +184,39 @@ function load(){
 function addInline(sel){let type=sel.classList.contains('rest')?'restaurant':'section',v=prompt('Enter new '+type+' name:');if(!v||!v.trim()){sel.value='';return}v=v.trim();let arr=type==='restaurant'?restaurants:sections;if(!arr.includes(v))arr.push(v);sel.innerHTML=selectOpts(arr,v);saveSettings();renderLists();recalc();saveData()}
 function rowSummary(rows,rate){let days=0,hours=0,wages=0,other=0;Object.values(rows||{}).forEach(x=>{let h=0;if(x.in&&x.out){let [ah,am]=x.in.split(':').map(Number),[bh,bm]=x.out.split(':').map(Number),d=bh*60+bm-(ah*60+am);h=(d<0?d+1440:d)/60;if(h>0)days++}hours+=h;wages+=h*rate;other+=Number(x.other)||0});return{days,hours,wages,other}}
 function allMonthsSummary(){
- let total={days:0,hours:0,wages:0,other:0},keys=[],seenMonthCopies=new Set();
- // Collect only monthly duty-record keys (not hourly-rate/settings keys).
- for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&/^mehedi-duty-v2-\d{4}-\d{1,2}$/.test(k))keys.push(k)}
- keys.sort();keys.forEach(k=>{try{
-  let rows=JSON.parse(localStorage.getItem(k)||'{}');
-  // A previous month-switch bug copied an entire filled month into another month.
-  // Count an identical whole-month duty payload once, while keeping distinct months.
-  let fingerprint=JSON.stringify(Object.keys(rows).sort((a,b)=>Number(a)-Number(b)).map(day=>{let x=rows[day]||{};return [day,x.in||'',x.out||'',x.restaurant||'',x.section||'',Number(x.other)||0]}));
-  if(fingerprint==='[]'||seenMonthCopies.has(fingerprint))return;seenMonthCopies.add(fingerprint);
-  let rate=Number(localStorage.getItem(rateKeyFor(k)));if(!Number.isFinite(rate)||rate<0)rate=Number($('rate').value)||8;
-  let s=rowSummary(rows,rate);Object.keys(total).forEach(p=>total[p]+=s[p]);
- }catch(e){console.warn('Skipped unreadable monthly record',k,e)}});return total
+ let total={days:0,hours:0,wages:0,other:0},keys=[];
+ // Only saved month records are included; rate/settings keys are excluded.
+ for(let i=0;i<localStorage.length;i++){
+  let k=localStorage.key(i);
+  if(k&&/^mehedi-duty-v2-\d{4}-\d{1,2}$/.test(k))keys.push(k);
+ }
+ keys.sort();
+ const seenDutyMonthCopies=new Set();
+ keys.forEach(k=>{
+  try{
+   let rows=JSON.parse(localStorage.getItem(k)||'{}');
+   // Fingerprint ONLY actual duty entries. Blank calendar rows differ by month
+   // length (28/30/31) and must not prevent detecting a copied 8-day month.
+   let entries=Object.keys(rows).map(day=>{
+    let x=rows[day]||{};
+    let inTime=x.in||'',outTime=x.out||'',restaurant=x.restaurant||'',
+        section=x.section||'',other=Number(x.other)||0;
+    if(!(inTime||outTime||restaurant||section||other))return null;
+    return [Number(day),inTime,outTime,restaurant,section,other];
+   }).filter(Boolean).sort((a,b)=>a[0]-b[0]);
+   if(!entries.length)return;
+   let fingerprint=JSON.stringify(entries);
+   // Older month-switch bugs may have copied the same filled duties to another
+   // month. Count that identical filled payload once, even if blank-day count differs.
+   if(seenDutyMonthCopies.has(fingerprint))return;
+   seenDutyMonthCopies.add(fingerprint);
+   let rate=Number(localStorage.getItem(rateKeyFor(k)));
+   if(!Number.isFinite(rate)||rate<0)rate=Number($('rate').value)||8;
+   let s=rowSummary(rows,rate);
+   Object.keys(total).forEach(p=>total[p]+=s[p]);
+  }catch(e){console.warn('Skipped unreadable monthly record',k,e)}
+ });
+ return total
 }
 function showSummary(s){$('statDays').textContent=s.days;$('statHours').textContent=s.hours.toFixed(2);$('statWage').textContent='AED '+s.wages.toFixed(2);$('statOther').textContent='AED '+s.other.toFixed(2)}
 function recalc(){let rate=Number($('rate').value)||0,current={days:0,hours:0,wages:0,other:0};document.querySelectorAll('#body tr').forEach(tr=>{let a=tr.querySelector('.tin').value,b=tr.querySelector('.tout').value,h=0;if(a&&b){let [ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number),diff=bh*60+bm-(ah*60+am);h=(diff<0?diff+1440:diff)/60;if(h>0)current.days++}let w=h*rate,o=Number(tr.querySelector('.other').value)||0;current.hours+=h;current.wages+=w;current.other+=o;tr.querySelector('.hrs').textContent=h.toFixed(2);tr.querySelector('.wage').textContent=w.toFixed(2)});showSummary(($('summaryMode')?.value||'running')==='total'?allMonthsSummary():current);syncPrint()}
