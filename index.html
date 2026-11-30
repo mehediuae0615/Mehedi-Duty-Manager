@@ -183,7 +183,20 @@ function load(){
 }
 function addInline(sel){let type=sel.classList.contains('rest')?'restaurant':'section',v=prompt('Enter new '+type+' name:');if(!v||!v.trim()){sel.value='';return}v=v.trim();let arr=type==='restaurant'?restaurants:sections;if(!arr.includes(v))arr.push(v);sel.innerHTML=selectOpts(arr,v);saveSettings();renderLists();recalc();saveData()}
 function rowSummary(rows,rate){let days=0,hours=0,wages=0,other=0;Object.values(rows||{}).forEach(x=>{let h=0;if(x.in&&x.out){let [ah,am]=x.in.split(':').map(Number),[bh,bm]=x.out.split(':').map(Number),d=bh*60+bm-(ah*60+am);h=(d<0?d+1440:d)/60;if(h>0)days++}hours+=h;wages+=h*rate;other+=Number(x.other)||0});return{days,hours,wages,other}}
-function allMonthsSummary(){let total={days:0,hours:0,wages:0,other:0},keys=[];for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&/^mehedi-duty-v2-\d{4}-\d{1,2}$/.test(k))keys.push(k)}keys.forEach(k=>{try{let rows=JSON.parse(localStorage.getItem(k)||'{}'),rate=Number(localStorage.getItem(rateKeyFor(k)));if(!Number.isFinite(rate)||rate<0)rate=Number($('rate').value)||8;let s=rowSummary(rows,rate);Object.keys(total).forEach(p=>total[p]+=s[p])}catch(e){console.warn('Skipped unreadable monthly record',k,e)}});return total}
+function allMonthsSummary(){
+ let total={days:0,hours:0,wages:0,other:0},keys=[],seenMonthCopies=new Set();
+ // Collect only monthly duty-record keys (not hourly-rate/settings keys).
+ for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&/^mehedi-duty-v2-\d{4}-\d{1,2}$/.test(k))keys.push(k)}
+ keys.sort();keys.forEach(k=>{try{
+  let rows=JSON.parse(localStorage.getItem(k)||'{}');
+  // A previous month-switch bug copied an entire filled month into another month.
+  // Count an identical whole-month duty payload once, while keeping distinct months.
+  let fingerprint=JSON.stringify(Object.keys(rows).sort((a,b)=>Number(a)-Number(b)).map(day=>{let x=rows[day]||{};return [day,x.in||'',x.out||'',x.restaurant||'',x.section||'',Number(x.other)||0]}));
+  if(fingerprint==='[]'||seenMonthCopies.has(fingerprint))return;seenMonthCopies.add(fingerprint);
+  let rate=Number(localStorage.getItem(rateKeyFor(k)));if(!Number.isFinite(rate)||rate<0)rate=Number($('rate').value)||8;
+  let s=rowSummary(rows,rate);Object.keys(total).forEach(p=>total[p]+=s[p]);
+ }catch(e){console.warn('Skipped unreadable monthly record',k,e)}});return total
+}
 function showSummary(s){$('statDays').textContent=s.days;$('statHours').textContent=s.hours.toFixed(2);$('statWage').textContent='AED '+s.wages.toFixed(2);$('statOther').textContent='AED '+s.other.toFixed(2)}
 function recalc(){let rate=Number($('rate').value)||0,current={days:0,hours:0,wages:0,other:0};document.querySelectorAll('#body tr').forEach(tr=>{let a=tr.querySelector('.tin').value,b=tr.querySelector('.tout').value,h=0;if(a&&b){let [ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number),diff=bh*60+bm-(ah*60+am);h=(diff<0?diff+1440:diff)/60;if(h>0)current.days++}let w=h*rate,o=Number(tr.querySelector('.other').value)||0;current.hours+=h;current.wages+=w;current.other+=o;tr.querySelector('.hrs').textContent=h.toFixed(2);tr.querySelector('.wage').textContent=w.toFixed(2)});showSummary(($('summaryMode')?.value||'running')==='total'?allMonthsSummary():current);syncPrint()}
 function syncPrint(){document.querySelectorAll('#body tr').forEach(tr=>tr.querySelectorAll('input,select').forEach(el=>{let sp=el.nextElementSibling;if(sp&&sp.classList.contains('printtxt'))sp.textContent=el.tagName==='SELECT'?el.value:el.value}))}
@@ -193,7 +206,16 @@ function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';
 function go(where){$('dashboard').style.display=where==='settings'?'none':'block';$('settings').style.display=where==='settings'?'block':'none';$('pageTitle').textContent=where==='settings'?'Preferences':'Duty Dashboard';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase().includes(where==='settings'?'preferences':where==='records'?'monthly':'dashboard')));if(where==='records')document.getElementById('records').scrollIntoView({behavior:'smooth'})}
 $('month').innerHTML=monthNames.map((x,i)=>`<option value="${i}">${x}</option>`).join('');let today=new Date();$('month').value=today.getMonth();$('year').value=today.getFullYear();
 activeMonthKey=monthKey();
-function changeSelectedMonth(){saveData();activeMonthKey=monthKey();load();let savedRate=localStorage.getItem(rateKeyFor(activeMonthKey));if(savedRate!==null&&savedRate!==''&&Number.isFinite(Number(savedRate))) $('rate').value=savedRate;recalc();if(cloudSession)cloudPull(`${$('year').value}-${String(+$('month').value+1).padStart(2,'0')}`).then(()=>cloudSyncCurrent(false)).catch(e=>cloudStatus(e.message))}
+function changeSelectedMonth(){
+ // Save the visible grid to the month it was built for BEFORE changing its key.
+ const previousKey=activeMonthKey||monthKey();localStorage.setItem(previousKey,JSON.stringify(readRows()));
+ localStorage.setItem(rateKeyFor(previousKey),String(Number($('rate').value)||8));
+ activeMonthKey=monthKey();
+ // Rebuild every day from the newly selected month's own saved record.
+ load();let savedRate=localStorage.getItem(rateKeyFor(activeMonthKey));
+ if(savedRate!==null&&savedRate!==''&&Number.isFinite(Number(savedRate))) $('rate').value=savedRate;
+ recalc();if(cloudSession)cloudPull(`${$('year').value}-${String(+$('month').value+1).padStart(2,'0')}`).then(()=>cloudSyncCurrent(false)).catch(e=>cloudStatus(e.message))
+}
 $('month').onchange=changeSelectedMonth;$('year').onchange=changeSelectedMonth;$('summaryMode').onchange=recalc;$('rate').onchange=()=>{recalc();saveData()};$('employee').addEventListener('input',()=>{let name=$('employee').value;document.querySelectorAll('#body .nm').forEach(el=>el.value=name);try{saveData();showSaveState('Saved ✓')}catch(e){showSaveState('Save failed')}});$('employee').onchange=()=>{saveSettings();toast('Employee name saved')};
 $('saveBtn').onclick=()=>{try{saveData();toast('Monthly record saved on this device')}catch(e){toast('Could not save. Export a backup.')}};
 function showSaveState(msg){$('saveBtn').textContent=msg}
