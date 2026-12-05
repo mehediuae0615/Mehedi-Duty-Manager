@@ -109,7 +109,7 @@ body{width:100%;max-width:100%;overflow-x:hidden}
 </div>
 <div class="panel" id="records">
  <div class="panelhead"><h2>Daily attendance</h2><div class="actions"><button class="btn soft small" id="csvBtn">Export CSV</button></div></div>
- <div class="tablebox"><table><thead><tr><th>Day</th><th>Name</th><th>In time</th><th>Out time</th><th>Hours</th><th>Restaurant</th><th>Section</th><th>Wage (AED)</th><th>Other (AED)</th><th>Signature</th></tr></thead><tbody id="body"></tbody></table></div>
+ <div class="tablebox"><table><thead><tr><th>Day</th><th>Name</th><th>In time</th><th>Out time</th><th>Hours</th><th>Restaurant</th><th>Section</th><th>Wage (AED)</th><th>Other (AED)</th><th>Signature</th><th>Action</th></tr></thead><tbody id="body"></tbody></table></div>
  <p class="note">Shift crossing midnight is calculated correctly. Breaks are not automatically deducted. Enter a negative other amount for a deduction.</p>
 </div>
 </section>
@@ -147,12 +147,14 @@ function cloudEntry(row,day){return !!(row.in||row.out||row.restaurant||row.sect
 function queueCloudSave(){if(!cloudSession)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>cloudSyncCurrent(false).catch(e=>cloudStatus('Cloud sync pending: '+e.message)),1800)}
 async function cloudSyncCurrent(pullFirst=false){if(!cloudSession||cloudBusy)return;cloudBusy=true;try{let month=`${$('year').value}-${String(+$('month').value+1).padStart(2,'0')}`;if(pullFirst){await cloudPull(month)}
  let local=JSON.parse(localStorage.getItem(monthKey())||'{}'),name=$('employee').value.trim()||cloudProfile?.employee_name||'Employee',rate=Number($('rate').value)||8;
- for(let day=1;day<=daysInMonth();day++){let x=local[day]||{};if(!cloudEntry(x,day))continue;let date=`${$('year').value}-${String(+$('month').value+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`,hours=0;if(x.in&&x.out){let [a,b]=[x.in,x.out].map(v=>v.split(':').map(Number)),d=b[0]*60+b[1]-a[0]*60-a[1];if(d<0)d+=1440;hours=d/60}
+ for(let day=1;day<=daysInMonth();day++){let x=local[day]||{};let date=`${$('year').value}-${String(+$('month').value+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`,hours=0;if(x.in&&x.out){let [a,b]=[x.in,x.out].map(v=>v.split(':').map(Number)),d=b[0]*60+b[1]-a[0]*60-a[1];if(d<0)d+=1440;hours=d/60}
  await cloudRequest('/duties','POST',{duty_date:date,employee_name:name,time_in:x.in||null,time_out:x.out||null,restaurant:x.restaurant||null,section:x.section||null,hours,hourly_rate:rate,wage:hours*rate,other_amount:Number(x.other)||0,signature:x.signature||'Mehedi'});
  }
  await cloudPull(month);cloudStatus('☁️ Cloud synced • '+cloudProfile.employee_name);}
  catch(e){cloudStatus('Cloud sync error: '+e.message);throw e}finally{cloudBusy=false}}
 async function cloudPull(month){let result=await cloudRequest('/duties/month?month='+encodeURIComponent(month));let rows={};(result.records||[]).forEach(r=>{let day=Number(r.duty_date.slice(-2));rows[day]={name:r.employee_name||cloudProfile?.employee_name||$('employee').value,in:r.time_in||'',out:r.time_out||'',restaurant:r.restaurant||'',section:r.section||'',other:r.other_amount==null?'':String(r.other_amount),signature:r.signature||'Mehedi'};});let [yy,mm]=month.split('-').map(Number),key=`mehedi-duty-v2-${yy}-${mm-1}`,local=JSON.parse(localStorage.getItem(key)||'{}');for(let [day,remote] of Object.entries(rows)){let old=local[day]||{};local[day]={...remote,...Object.fromEntries(Object.entries(old).filter(([k,v])=>v!==''&&v!==null&&v!==undefined))};}
+ // Replace cloud days as complete records; do not merge stale values back into cleared entries.
+ for(let [day,remote] of Object.entries(rows))local[day]=remote;
  localStorage.setItem(key,JSON.stringify(local));if(key===monthKey()&&key===activeMonthKey)load();}
 function setCloudSession(result){cloudSession=result.sessionToken;cloudProfile=result.employee;localStorage.setItem(CLOUD_TOKEN_KEY,cloudSession);localStorage.setItem(CLOUD_PROFILE_KEY,JSON.stringify(cloudProfile));$('cloudName').value=cloudProfile.employee_name;$('cloudLogout').style.display='inline-block';cloudStatus('Signed in as '+cloudProfile.employee_name);cloudPull(`${$('year').value}-${String(+$('month').value+1).padStart(2,'0')}`).then(()=>cloudSyncCurrent(false)).catch(e=>cloudStatus('Cloud error: '+e.message));}
 $('cloudLogin').onclick=async()=>{try{cloudStatus('Signing in…');let r=await cloudRequest('/login','POST',{employeeName:$('cloudName').value.trim(),pin:$('cloudPin').value});setCloudSession(r);$('cloudPin').value='';}catch(e){cloudStatus(e.message)}};
@@ -175,8 +177,22 @@ function load(exactMonthKey){
  let saved=JSON.parse(localStorage.getItem(keyToLoad)||'{}');$('body').innerHTML='';
  const keyParts=keyToLoad.match(/^mehedi-duty-v2-(\d{4})-(\d{1,2})$/);
  const displayDays=keyParts?new Date(Number(keyParts[1]),Number(keyParts[2])+1,0).getDate():daysInMonth();
- for(let d=1;d<=displayDays;d++){let x=saved[d]||{},tr=document.createElement('tr');tr.innerHTML=`<td class="day">${String(d).padStart(2,'0')}</td><td class="entry"><input class="nm" value="${esc(x.name??$('employee').value)}"><span class="printtxt"></span></td><td class="entry"><input class="tin" type="time" value="${esc(x.in||'')}"><span class="printtxt"></span></td><td class="entry"><input class="tout" type="time" value="${esc(x.out||'')}"><span class="printtxt"></span></td><td class="hrs amount">0.00</td><td class="entry"><select class="rest">${selectOpts(restaurants,x.restaurant||'')}</select><span class="printtxt"></span></td><td class="entry"><select class="sect">${selectOpts(sections,x.section||'')}</select><span class="printtxt"></span></td><td class="wage amount">0.00</td><td class="entry"><input class="other" type="number" step=".01" placeholder="0.00" value="${esc(x.other||'')}"><span class="printtxt"></span></td><td class="entry"><input class="sig" value="${esc(x.signature??'Mehedi')}"><span class="printtxt"></span></td>`;
+ for(let d=1;d<=displayDays;d++){let x=saved[d]||{},tr=document.createElement('tr');tr.innerHTML=`<td class="day">${String(d).padStart(2,'0')}</td><td class="entry"><input class="nm" value="${esc(x.name??$('employee').value)}"><span class="printtxt"></span></td><td class="entry"><input class="tin" type="time" value="${esc(x.in||'')}"><span class="printtxt"></span></td><td class="entry"><input class="tout" type="time" value="${esc(x.out||'')}"><span class="printtxt"></span></td><td class="hrs amount">0.00</td><td class="entry"><select class="rest">${selectOpts(restaurants,x.restaurant||'')}</select><span class="printtxt"></span></td><td class="entry"><select class="sect">${selectOpts(sections,x.section||'')}</select><span class="printtxt"></span></td><td class="wage amount">0.00</td><td class="entry"><input class="other" type="number" step=".01" placeholder="0.00" value="${esc(x.other||'')}"><span class="printtxt"></span></td><td class="entry"><input class="sig" value="${esc(x.signature??'Mehedi')}"><span class="printtxt"></span></td><td class="entry"><button type="button" class="btn red small clear-day" title="Delete this day's entry">Delete</button></td>`;
  $('body').append(tr);
+ tr.querySelector('.clear-day').addEventListener('click',()=>{
+  const hasEntry=!!(tr.querySelector('.tin').value||tr.querySelector('.tout').value||
+   tr.querySelector('.rest').value||tr.querySelector('.sect').value||tr.querySelector('.other').value);
+  if(!hasEntry){toast('এই দিনের কোনো ডিউটি এন্ট্রি নেই');return}
+  if(!confirm(`দিন ${String(d).padStart(2,'0')} এর ডিউটি এন্ট্রি ডিলেট করবেন?`))return;
+  tr.querySelector('.tin').value='';
+  tr.querySelector('.tout').value='';
+  tr.querySelector('.rest').value='';
+  tr.querySelector('.sect').value='';
+  tr.querySelector('.other').value='';
+  recalc();
+  try{saveData();showSaveState('Saved ✓');toast('ডিউটি এন্ট্রি ডিলেট হয়েছে')}
+  catch(err){showSaveState('Save failed — export backup');console.error(err)}
+ });
  tr.querySelectorAll('input,select').forEach(el=>{
   // Save immediately as the user edits, not only when the field loses focus.
   el.addEventListener('input',()=>{recalc();try{saveData();showSaveState('Saved ✓')}catch(err){showSaveState('Save failed — export backup');console.error(err)}});
