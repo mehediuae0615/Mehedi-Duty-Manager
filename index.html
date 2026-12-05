@@ -20,7 +20,7 @@ main{padding:28px;min-width:0}.top{display:flex;align-items:center;justify-conte
 .mobilebar{position:fixed;bottom:0;left:0;right:0;background:#202c24;padding:10px;display:none;justify-content:space-around;z-index:5}.mobilebar button{border:0;background:transparent;color:#e5ede6;font-size:12px;padding:8px}
 @media(max-width:900px){.mobilebar{display:flex}}
 #printSheet{display:none}
-@media print{ @page{size:A4 landscape;margin:5mm}body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.layout, .toast{display:none!important}#printSheet{display:block!important;width:100%;font-family:Arial,sans-serif;color:#111}.pdf-duty-title{text-align:center;font-size:12px;font-weight:800;letter-spacing:1.2px;margin:0 0 5px}.print-logo{font-family:Georgia,serif;font-style:italic;font-size:34px;font-weight:bold;text-align:center;letter-spacing:-2px;margin:0;line-height:1}.print-sheet h2{text-align:center;font-size:17px;margin:2px 0 3px}.print-sheet h3{text-align:center;font-size:14px;font-style:italic;text-decoration:underline;margin:2px 0 8px}.provider{font-size:10px;font-weight:bold;display:flex;justify-content:space-between;margin:0 0 3px}.official{width:100%;border-collapse:collapse;table-layout:fixed;min-width:0}.official th,.official td{border:1px solid #222;padding:3px 2px;font-size:8px;line-height:1.1;overflow-wrap:anywhere}.official th{background:#e8e8e8!important;text-align:center;font-weight:bold}.official td{height:15px}.print-sheet{break-inside:avoid;page-break-inside:avoid}.official tr{break-inside:avoid;page-break-inside:avoid}.official th:nth-child(1){width:3%}.official th:nth-child(2){width:18%}.official th:nth-child(3){width:9%}.official th:nth-child(4){width:8%}.official th:nth-child(5){width:9%}.official th:nth-child(6){width:10%}.official th:nth-child(7){width:10%}.official th:nth-child(8){width:8%}.official th:nth-child(9){width:9%}.official th:nth-child(10){width:10%}.print-summary{margin-top:5px;border:1px solid #222;padding:4px 7px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:9px;font-weight:bold}.print-summary span{font-weight:normal}.print-foot{font-size:7px;text-align:right;margin-top:3px;color:#555}}
+@media print{ @page{size:A4 landscape;margin:5mm}body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.layout, .toast{display:none!important}#printSheet{display:block!important;width:100%;font-family:Arial,sans-serif;color:#111}.pdf-duty-title{text-align:center;font-size:12px;font-weight:800;letter-spacing:1.2px;margin:0 0 5px}.print-logo{font-family:Georgia,serif;font-style:italic;font-size:34px;font-weight:bold;text-align:center;letter-spacing:-2px;margin:0;line-height:1}.print-sheet h2{text-align:center;font-size:17px;margin:2px 0 3px}.print-sheet h3{text-align:center;font-size:14px;font-style:italic;text-decoration:underline;margin:2px 0 8px}.provider{font-size:10px;font-weight:bold;display:flex;justify-content:space-between;margin:0 0 3px}.official{width:100%;border-collapse:collapse;table-layout:fixed;min-width:0}.official th,.official td{border:1px solid #222;padding:3px 2px;font-size:8px;line-height:1.1;overflow-wrap:anywhere}.official th{background:#e8e8e8!important;text-align:center;font-weight:bold}.official td{height:15px}.print-sheet{break-inside:avoid;page-break-inside:avoid}.official tr{break-inside:avoid;page-break-inside:avoid}.official th:nth-child(1){width:3%}.official th:nth-child(2){width:18%}.official th:nth-child(3){width:9%}.official th:nth-child(4){width:8%}.official th:nth-child(5){width:9%}.official th:nth-child(6){width:10%}.official th:nth-child(7){width:10%}.official th:nth-child(8){width:8%}.official th:nth-child(9){width:9%}.official th:nth-child(10){width:10%}.print-summary{margin-top:7px;border:1px solid #222;padding:6px 8px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;font-size:9px;font-weight:bold}.print-summary div{padding:2px 4px}.print-summary span{display:block;font-size:13px;font-weight:bold;margin-top:2px}.print-foot{font-size:7px;text-align:right;margin-top:3px;color:#555}}
 .printtxt{display:none}
 
 /* Phone fit: keep the page viewport-sized; only the duty grid may scroll sideways. */
@@ -312,9 +312,20 @@ function buildPrintSheet(){
   rows+=`<tr><td>${x.sl}</td><td>${esc(x.name||$('employee').value)}</td><td>${esc(x.date)}</td><td>${esc(x.tin)}</td><td>${esc(x.sig||'Mehedi')}</td><td>${esc(x.restaurant)}</td><td>${esc(x.section)}</td><td>${esc(x.tout)}</td><td>${esc(x.sig||'Mehedi')}</td><td>${esc(remarks)}</td></tr>`;
  });
  $('printRows').innerHTML=rows||'<tr><td colspan="10" style="text-align:center;padding:12px">No duty entries completed for this month</td></tr>';
- let sumDays=0,sumHours=0,sumWages=0,sumOther=0,rate=Number($('rate').value)||0;
- document.querySelectorAll('#body tr').forEach(tr=>{let a=tr.querySelector('.tin').value,b=tr.querySelector('.tout').value,h=0;if(a&&b){let [ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number),d=bh*60+bm-(ah*60+am);if(d<0)d+=1440;h=d/60;sumDays++;}sumHours+=h;sumWages+=h*rate;sumOther+=Number(tr.querySelector('.other').value)||0;});
- $('printSummary').innerHTML=`<div>Duty Days: <span>${sumDays}</span></div><div>Total Hours: <span>${sumHours.toFixed(2)}</span></div><div>Calculated Wages: <span>AED ${sumWages.toFixed(2)}</span></div><div>Other Amount: <span>AED ${sumOther.toFixed(2)}</span></div>`;
+ let sumDays=0,sumHours=0,longestHours=0;
+ document.querySelectorAll('#body tr').forEach(tr=>{
+  let a=tr.querySelector('.tin').value,b=tr.querySelector('.tout').value,h=0;
+  if(a&&b){
+   let [ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number),d=bh*60+bm-(ah*60+am);
+   if(d<0)d+=1440;
+   h=d/60;sumDays++;
+  }
+  sumHours+=h;
+  if(h>longestHours)longestHours=h;
+ });
+ let averageHours=sumDays?sumHours/sumDays:0;
+ const fmtHours=n=>`${Number(n.toFixed(2))} HRS`;
+ $('printSummary').innerHTML=`<div>Total Duty Days<span>${sumDays} Days</span></div><div>Total Duty Hours<span>${fmtHours(sumHours)}</span></div><div>Average / Duty Day<span>${fmtHours(averageHours)}</span></div><div>Longest Duty Day<span>${fmtHours(longestHours)}</span></div>`;
 }
 $('pdfBtn').onclick=()=>{saveData();buildPrintSheet();window.print()};
 $('addR').onclick=()=>{let v=$('newRestaurant').value.trim();if(v&&!restaurants.includes(v)){restaurants.push(v);saveSettings();$('newRestaurant').value='';load();toast('Restaurant added and saved')}};
