@@ -297,14 +297,18 @@ function buildPrintSheet(){
   other=tr.querySelector('.other').value,sig=tr.querySelector('.sig').value.trim();
   // Only actual duty information counts; preset name/signature alone is not an entry.
   if(tin||tout||restaurant||section||other){
+   let minutes=0;
+   if(tin&&tout){let [ih,im]=tin.split(':').map(Number),[oh,om]=tout.split(':').map(Number);minutes=oh*60+om-(ih*60+im);if(minutes<0)minutes+=1440;}
+   let hours=minutes/60;
    entered.push({sl:entered.length+1,name,date:`${String(i+1).padStart(2,'0')}/${String(+$('month').value+1).padStart(2,'0')}/${$('year').value}`,
-    tin:time12(tin),tout:time12(tout),restaurant,section,sig,other});
+    tin:time12(tin),tout:time12(tout),restaurant,section,sig,other,hours});
   }
  });
  $('printMonth').textContent=`${monthNames[+$('month').value]} ${$('year').value}`;
  let rows='';
  entered.forEach(x=>{
-  let dept=[x.restaurant,x.section].filter(Boolean).join(' / '),remarks=(x.other?`Other: AED ${x.other}`:'');
+  let dept=[x.restaurant,x.section].filter(Boolean).join(' / ');
+  let remarks=[x.hours>0?`${Number.isInteger(x.hours)?x.hours:Number(x.hours.toFixed(2))}HRS`:'',x.other?`Other: AED ${x.other}`:''].filter(Boolean).join(' | ');
   rows+=`<tr><td>${x.sl}</td><td>${esc(x.name||$('employee').value)}</td><td>${esc(x.date)}</td><td>${esc(x.tin)}</td><td>${esc(x.sig||'Mehedi')}</td><td>${esc(x.restaurant)}</td><td>${esc(x.section)}</td><td>${esc(x.tout)}</td><td>${esc(x.sig||'Mehedi')}</td><td>${esc(remarks)}</td></tr>`;
  });
  $('printRows').innerHTML=rows||'<tr><td colspan="10" style="text-align:center;padding:12px">No duty entries completed for this month</td></tr>';
